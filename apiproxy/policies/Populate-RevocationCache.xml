@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<PopulateCache async="false" continueOnError="false" enabled="true" name="Populate-RevocationCache">
+  <DisplayName>Populate-RevocationCache</DisplayName>
+  <Properties/>
+  <CacheKey>
+    <Prefix>revoked</Prefix>
+    <KeyFragment ref="flow.revoke.agent_id"/>
+  </CacheKey>
+  <Scope>Global</Scope>
+  <ExpirySettings>
+    <TimeoutInSec>86400</TimeoutInSec>
+  </ExpirySettings>
+  <Source>flow.revoke.status</Source>
+</PopulateCache>

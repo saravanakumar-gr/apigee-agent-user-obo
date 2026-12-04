@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<AssignMessage continueOnError="false" enabled="true" name="AM-SetSandboxPrivateKey">
+  <DisplayName>AM-SetSandboxPrivateKey</DisplayName>
+  <AssignTo createNew="false" type="request"/>
+  <!--
+    SANDBOX ONLY: Placeholders below are populated at deploy time by ./deploy.sh
+    using an ephemeral RS256 keypair generated locally in .keys/ (gitignored).
+    For production, verify incoming tokens via IdP JWKS endpoints and store the
+    OBO signing private key in an encrypted Apigee KVM or Cloud KMS.
+  -->
+  <AssignVariable>
+    <Name>private.obo_signing_key</Name>
+    <Value>__OBO_SIGNING_PRIVATE_KEY__</Value>
+  </AssignVariable>
+  <AssignVariable>
+    <Name>public.verification_key</Name>
+    <Value>__OBO_VERIFICATION_PUBLIC_KEY__</Value>
+  </AssignVariable>
+</AssignMessage>

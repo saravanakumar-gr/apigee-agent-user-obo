@@ -1,0 +1,22 @@
+{
+  "user-roles": {
+    "customer_getDetails": "read",
+    "customer_updatePlan": "write",
+    "invoice_getHistory": "read",
+    "invoice_issueCredit": "write",
+    "corp_acme_crm_customer_getDetails": "read",
+    "corp_acme_crm_customer_updatePlan": "write",
+    "corp_acme_billing_invoice_getHistory": "read",
+    "corp_acme_billing_invoice_issueCredit": "write"
+  },
+  "agent-roles": {
+    "customer_getDetails": "read",
+    "customer_updatePlan": "write",
+    "invoice_getHistory": "read",
+    "invoice_issueCredit": "write",
+    "corp_acme_crm_customer_getDetails": "read",
+    "corp_acme_crm_customer_updatePlan": "write",
+    "corp_acme_billing_invoice_getHistory": "read",
+    "corp_acme_billing_invoice_issueCredit": "write"
+  }
+}

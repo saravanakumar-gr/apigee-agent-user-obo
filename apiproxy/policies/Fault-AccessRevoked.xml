@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<RaiseFault async="false" continueOnError="false" enabled="true" name="Fault-AccessRevoked">
+  <DisplayName>Fault-AccessRevoked</DisplayName>
+  <Properties/>
+  <FaultResponse>
+    <Set>
+      <Headers>
+        <Header name="Content-Type">application/json</Header>
+      </Headers>
+      <Payload contentType="application/json">{
+  "jsonrpc": "2.0",
+  "id": null,
+  "error": {
+    "code": -32002,
+    "message": "Forbidden: Autonomous Agent identity has been revoked by Enterprise Security Operations.",
+    "data": {
+      "status": 403,
+      "errorCode": "AGENT_ACCESS_REVOKED",
+      "agentId": "{jwt.VerifyJWT-Agent.decoded.claim.agent_id}",
+      "revoked": "{flow.is_revoked}",
+      "gatingIdentity": "REVOCATION_BLOCKLIST",
+      "decision": "DENIED",
+      "requestId": "{messageid}",
+      "timestamp": "{system.time.year}-{system.time.month}-{system.time.day}T{system.time.hour}:{system.time.minute}:{system.time.second}Z"
+    }
+  }
+}</Payload>
+      <StatusCode>403</StatusCode>
+      <ReasonPhrase>Forbidden</ReasonPhrase>
+    </Set>
+  </FaultResponse>
+  <IgnoreUnresolvedVariables>true</IgnoreUnresolvedVariables>
+</RaiseFault>

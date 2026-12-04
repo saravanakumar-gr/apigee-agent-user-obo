@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<RaiseFault async="false" continueOnError="false" enabled="true" name="Fault-InsufficientEffectivePermissions">
+  <DisplayName>Fault-InsufficientEffectivePermissions</DisplayName>
+  <Properties/>
+  <FaultResponse>
+    <Set>
+      <Headers>
+        <Header name="Content-Type">application/json</Header>
+        <Header name="X-Gating-Identity">{flow.authz.gating_identity}</Header>
+        <Header name="X-Authz-Decision">{flow.authz.decision}</Header>
+      </Headers>
+      <Payload contentType="application/json">{
+  "jsonrpc": "2.0",
+  "id": "{flow.mcp_request_id}",
+  "error": {
+    "code": -32003,
+    "message": "Forbidden: Effective Permission Intersection (Pu ∩ Pa) denied execution of requested MCP tool.",
+    "data": {
+      "status": 403,
+      "errorCode": "INSUFFICIENT_EFFECTIVE_PERMISSIONS",
+      "decision": "{flow.authz.decision}",
+      "gatingIdentity": "{flow.authz.gating_identity}",
+      "gatingReason": "{flow.authz.reason}",
+      "requestedTool": "{flow.mcp_tool_name}",
+      "requiredScope": "{flow.required_scope}",
+      "userSub": "{jwt.VerifyJWT-User.decoded.claim.sub}",
+      "userOid": "{jwt.VerifyJWT-User.decoded.claim.oid}",
+      "userRoles": "{jwt.VerifyJWT-User.decoded.claim.roles}",
+      "agentId": "{jwt.VerifyJWT-Agent.decoded.claim.agent_id}",
+      "agentRoles": "{jwt.VerifyJWT-Agent.decoded.claim.roles}",
+      "effectivePermissions": "{flow.effective_permissions}",
+      "requestId": "{messageid}",
+      "timestamp": "{system.time.year}-{system.time.month}-{system.time.day}T{system.time.hour}:{system.time.minute}:{system.time.second}Z"
+    }
+  }
+}</Payload>
+      <StatusCode>403</StatusCode>
+      <ReasonPhrase>Forbidden</ReasonPhrase>
+    </Set>
+  </FaultResponse>
+  <IgnoreUnresolvedVariables>true</IgnoreUnresolvedVariables>
+</RaiseFault>

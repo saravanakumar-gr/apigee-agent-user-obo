@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<MessageLogging async="true" continueOnError="true" enabled="true" name="ML-AuditLogEntry">
+  <DisplayName>ML-AuditLogEntry</DisplayName>
+  <CloudLogging>
+    <LogName>projects/YOUR_GCP_PROJECT_ID/logs/mcp_gateway_audit</LogName>
+    <Message contentType="application/json">{
+  "eventType": "MCP_GATEWAY_SECURITY_AUDIT",
+  "transactionId": "{messageid}",
+  "timestamp": "{system.time.year}-{system.time.month}-{system.time.day}T{system.time.hour}:{system.time.minute}:{system.time.second}.{system.time.millisecond}Z",
+  "http": {
+    "verb": "{request.verb}",
+    "path": "{proxy.basepath}{proxy.pathsuffix}",
+    "statusCode": "{message.status.code}",
+    "clientIp": "{client.ip}"
+  },
+  "mcp": {
+    "jsonrpcId": "{flow.mcp_request_id}",
+    "method": "{flow.mcp_method}",
+    "requestedTool": "{flow.mcp_tool_name}",
+    "requiredScope": "{flow.required_scope}"
+  },
+  "userIdentity": {
+    "sub": "{jwt.VerifyJWT-User.decoded.claim.sub}",
+    "oid": "{jwt.VerifyJWT-User.decoded.claim.oid}",
+    "roles": "{jwt.VerifyJWT-User.decoded.claim.roles}",
+    "tokenValid": "{jwt.VerifyJWT-User.valid}"
+  },
+  "agentIdentity": {
+    "agentId": "{jwt.VerifyJWT-Agent.decoded.claim.agent_id}",
+    "roles": "{jwt.VerifyJWT-Agent.decoded.claim.roles}",
+    "tokenValid": "{jwt.VerifyJWT-Agent.valid}",
+    "isRevoked": "{flow.is_revoked}"
+  },
+  "authorization": {
+    "effectivePermissions": "{flow.effective_permissions}",
+    "decision": "{flow.authz.decision}",
+    "gatingIdentity": "{flow.authz.gating_identity}",
+    "reason": "{flow.authz.reason}",
+    "oboCacheHit": "{lookupcache.Lookup-OBOCredentialCache.cachehit}"
+  }
+}</Message>
+    <Labels>
+      <Label>
+        <Key>service</Key>
+        <Value>enterprise-mcp-gateway</Value>
+      </Label>
+      <Label>
+        <Key>environment</Key>
+        <Value>{environment.name}</Value>
+      </Label>
+      <Label>
+        <Key>decision</Key>
+        <Value>{flow.authz.decision}</Value>
+      </Label>
+      <Label>
+        <Key>gating_identity</Key>
+        <Value>{flow.authz.gating_identity}</Value>
+      </Label>
+    </Labels>
+  </CloudLogging>
+</MessageLogging>

@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<ProxyEndpoint name="default">
+  <Description>Enterprise MCP User-Agent OBO Gateway Proxy Endpoint</Description>
+  <FaultRules>
+    <FaultRule name="JWTVerificationFaultRule">
+      <Step>
+        <Name>Fault-MissingOrInvalidCredentials</Name>
+      </Step>
+      <Condition>(fault.name Matches "InvalidToken*") or (fault.name Matches "TokenExpired*") or (fault.name Matches "FailedToResolve*") or (verifyjwt.VerifyJWT-User.failed = true) or (verifyjwt.VerifyJWT-Agent.failed = true)</Condition>
+    </FaultRule>
+  </FaultRules>
+  <PreFlow name="PreFlow">
+    <Request>
+      <Step>
+        <Name>AM-SetSandboxPrivateKey</Name>
+        <Condition>not (proxy.pathsuffix MatchesPath "/admin/revoke")</Condition>
+      </Step>
+      <Step>
+        <Name>VerifyJWT-User</Name>
+        <Condition>not (proxy.pathsuffix MatchesPath "/admin/revoke")</Condition>
+      </Step>
+      <Step>
+        <Name>VerifyJWT-Agent</Name>
+        <Condition>not (proxy.pathsuffix MatchesPath "/admin/revoke")</Condition>
+      </Step>
+      <Step>
+        <Name>Fault-MissingOrInvalidCredentials</Name>
+        <Condition>not (proxy.pathsuffix MatchesPath "/admin/revoke") and ((request.header.Authorization = null) or (request.header.X-Agent-Identity = null) or (verifyjwt.VerifyJWT-User.failed = true) or (verifyjwt.VerifyJWT-Agent.failed = true) or (jwt.VerifyJWT-User.valid = false) or (jwt.VerifyJWT-Agent.valid = false))</Condition>
+      </Step>
+      <Step>
+        <Name>Lookup-RevocationCache</Name>
+        <Condition>not (proxy.pathsuffix MatchesPath "/admin/revoke")</Condition>
+      </Step>
+      <Step>
+        <Name>Fault-AccessRevoked</Name>
+        <Condition>not (proxy.pathsuffix MatchesPath "/admin/revoke") and (lookupcache.Lookup-RevocationCache.cachehit = true) and (flow.is_revoked = "true")</Condition>
+      </Step>
+    </Request>
+    <Response/>
+  </PreFlow>
+  <Flows>
+    <Flow name="AdminRevokeAgent">
+      <Description>Admin / SOC Endpoint (POST /obo/admin/revoke) to Revoke or Un-Revoke an Agent Identity in Real Time</Description>
+      <Request>
+        <Step>
+          <Name>EV-ParseRevokePayload</Name>
+        </Step>
+        <Step>
+          <Name>Populate-RevocationCache</Name>
+        </Step>
+      </Request>
+      <Response>
+        <Step>
+          <Name>Assign-RevokeResponse</Name>
+        </Step>
+      </Response>
+      <Condition>(proxy.pathsuffix MatchesPath "/admin/revoke") and (request.verb = "POST")</Condition>
+    </Flow>
+    <Flow name="AuthzCheck">
+      <Description>Stateless Security Helper Endpoint (/obo/authz/check) for Dual Principal &amp; Delegation Validation</Description>
+      <Request>
+        <Step>
+          <Name>EV-ParseAuthzCheck</Name>
+        </Step>
+        <Step>
+          <Name>JS-ReconcileEffectivePermissions</Name>
+        </Step>
+      </Request>
+      <Response>
+        <Step>
+          <Name>Assign-AuthzCheckResponse</Name>
+        </Step>
+      </Response>
+      <Condition>(proxy.pathsuffix MatchesPath "/authz/check") and (request.verb = "POST")</Condition>
+    </Flow>
+    <Flow name="InvokeTool">
+      <Description>MCP tools/list &amp; tools/call Flow with Effective Permission Intersection (Pu ∩ Pa), OBO Token Mediation, and De-Namespacing</Description>
+      <Request>
+        <Step>
+          <Name>EV-ParseMCPPayload</Name>
+        </Step>
+        <Step>
+          <Name>KVM-GetUserPermission</Name>
+          <Condition>(flow.mcp_tool_name != null) and (flow.mcp_tool_name != "")</Condition>
+        </Step>
+        <Step>
+          <Name>KVM-GetAgentPermission</Name>
+          <Condition>(flow.mcp_tool_name != null) and (flow.mcp_tool_name != "")</Condition>
+        </Step>
+        <Step>
+          <Name>JS-ReconcileEffectivePermissions</Name>
+        </Step>
+        <Step>
+          <Name>Fault-InsufficientEffectivePermissions</Name>
+          <Condition>flow.authz.decision = "DENIED"</Condition>
+        </Step>
+        <Step>
+          <Name>Lookup-OBOCredentialCache</Name>
+        </Step>
+        <Step>
+          <Name>JS-PrepareActorClaim</Name>
+          <Condition>lookupcache.Lookup-OBOCredentialCache.cachehit = false</Condition>
+        </Step>
+        <Step>
+          <Name>GenerateJWT-OBO</Name>
+          <Condition>lookupcache.Lookup-OBOCredentialCache.cachehit = false</Condition>
+        </Step>
+        <Step>
+          <Name>Populate-OBOCredentialCache</Name>
+          <Condition>lookupcache.Lookup-OBOCredentialCache.cachehit = false</Condition>
+        </Step>
+        <Step>
+          <Name>Assign-DownstreamCredentials</Name>
+        </Step>
+      </Request>
+      <Response>
+        <Step>
+          <Name>JS-DeNamespaceTools</Name>
+          <Condition>flow.mcp_method = "tools/list"</Condition>
+        </Step>
+        <Step>
+          <Name>Assign-ResponseDiagnostics</Name>
+        </Step>
+      </Response>
+      <Condition>((proxy.pathsuffix MatchesPath "/mcp") or (proxy.pathsuffix MatchesPath "/tools/call") or (proxy.pathsuffix MatchesPath "/tools/list")) and (request.verb = "POST")</Condition>
+    </Flow>
+  </Flows>
+  <PostFlow name="PostFlow">
+    <Request/>
+    <Response/>
+  </PostFlow>
+  <PostClientFlow name="PostClientFlow">
+    <Request/>
+    <Response>
+      <Step>
+        <Name>ML-AuditLogEntry</Name>
+      </Step>
+    </Response>
+  </PostClientFlow>
+  <HTTPProxyConnection>
+    <BasePath>/obo</BasePath>
+    <Properties/>
+    <VirtualHost>secure</VirtualHost>
+  </HTTPProxyConnection>
+  <RouteRule name="NoRoute">
+    <Condition>(proxy.pathsuffix MatchesPath "/authz/check") or (proxy.pathsuffix MatchesPath "/admin/revoke")</Condition>
+  </RouteRule>
+  <RouteRule name="DefaultRoute">
+    <TargetEndpoint>default</TargetEndpoint>
+  </RouteRule>
+</ProxyEndpoint>

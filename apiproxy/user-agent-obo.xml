@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<APIProxy revision="1" name="user-agent-obo">
+    <DisplayName>Enterprise MCP User-Agent OBO Gateway</DisplayName>
+    <Description>Zero-Trust Double-Chain Identity Validation, Real-Time Agent Revocation, Effective Permission Intersection (Pu ∩ Pa), RFC 8693 OBO Token Mediation, and Tool Catalog De-Namespacing Gateway for MCP.</Description>
+    <BasePaths>/obo</BasePaths>
+    <Policies>
+        <Policy>JS-ReconcileEffectivePermissions</Policy>
+        <Policy>KVM-GetUserPermission</Policy>
+        <Policy>Populate-RevocationCache</Policy>
+        <Policy>ML-AuditLogEntry</Policy>
+        <Policy>Fault-MissingOrInvalidCredentials</Policy>
+        <Policy>Lookup-OBOCredentialCache</Policy>
+        <Policy>VerifyJWT-User</Policy>
+        <Policy>Lookup-RevocationCache</Policy>
+        <Policy>Assign-AuthzCheckResponse</Policy>
+        <Policy>Fault-InsufficientEffectivePermissions</Policy>
+        <Policy>AM-SetSandboxPrivateKey</Policy>
+        <Policy>GenerateJWT-OBO</Policy>
+        <Policy>EV-ParseMCPPayload</Policy>
+        <Policy>EV-ParseAuthzCheck</Policy>
+        <Policy>KVM-GetAgentPermission</Policy>
+        <Policy>JS-PrepareActorClaim</Policy>
+        <Policy>Populate-OBOCredentialCache</Policy>
+        <Policy>Assign-RevokeResponse</Policy>
+        <Policy>Fault-AccessRevoked</Policy>
+        <Policy>EV-ParseRevokePayload</Policy>
+        <Policy>VerifyJWT-Agent</Policy>
+        <Policy>Assign-ResponseDiagnostics</Policy>
+        <Policy>Assign-DownstreamCredentials</Policy>
+        <Policy>JS-DeNamespaceTools</Policy>
+    </Policies>
+    <ProxyEndpoints>
+        <ProxyEndpoint>default</ProxyEndpoint>
+    </ProxyEndpoints>
+    <Resources>
+        <Resource>jsc://JS-ReconcileEffectivePermissions.js</Resource>
+        <Resource>jsc://JS-PrepareActorClaim.js</Resource>
+        <Resource>jsc://JS-DeNamespaceTools.js</Resource>
+    </Resources>
+    <TargetEndpoints>
+        <TargetEndpoint>default</TargetEndpoint>
+    </TargetEndpoints>
+</APIProxy>

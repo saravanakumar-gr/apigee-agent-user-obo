@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<VerifyJWT async="false" continueOnError="true" enabled="true" name="VerifyJWT-Agent">
+  <DisplayName>VerifyJWT-Agent</DisplayName>
+  <Algorithm>RS256</Algorithm>
+  <Source>request.header.X-Agent-Identity</Source>
+  <IgnoreUnresolvedVariables>false</IgnoreUnresolvedVariables>
+  <TimeAllowance>1d</TimeAllowance>
+  <PublicKey>
+    <Value ref="public.verification_key"/>
+  </PublicKey>
+</VerifyJWT>

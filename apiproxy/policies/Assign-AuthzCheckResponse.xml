@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<AssignMessage async="false" continueOnError="false" enabled="true" name="Assign-AuthzCheckResponse">
+  <DisplayName>Assign-AuthzCheckResponse</DisplayName>
+  <Properties/>
+  <Set>
+    <Headers>
+      <Header name="Content-Type">application/json</Header>
+      <Header name="Cache-Control">no-store</Header>
+    </Headers>
+    <Payload contentType="application/json">{
+  "status": "AUTHORIZED",
+  "decision": "{flow.authz.decision}",
+  "gatingIdentity": "{flow.authz.gating_identity}",
+  "reason": "{flow.authz.reason}",
+  "effectivePermissions": "{flow.effective_permissions}",
+  "principal": {
+    "sub": "{jwt.VerifyJWT-User.decoded.claim.sub}",
+    "oid": "{jwt.VerifyJWT-User.decoded.claim.oid}",
+    "roles": "{jwt.VerifyJWT-User.decoded.claim.roles}",
+    "tenantId": "{flow.authz_check.tenant_id}",
+    "expectedAudience": "{flow.authz_check.expected_audience}",
+    "act": {
+      "sub": "{jwt.VerifyJWT-Agent.decoded.claim.agent_id}",
+      "iss": "https://accounts.google.com",
+      "roles": "{jwt.VerifyJWT-Agent.decoded.claim.roles}"
+    }
+  },
+  "verification": {
+    "doubleChainVerified": true,
+    "revocationChecked": true,
+    "isRevoked": false,
+    "requestId": "{messageid}",
+    "evaluatedAt": "{system.time.year}-{system.time.month}-{system.time.day}T{system.time.hour}:{system.time.minute}:{system.time.second}Z"
+  }
+}</Payload>
+    <StatusCode>200</StatusCode>
+    <ReasonPhrase>OK</ReasonPhrase>
+  </Set>
+  <IgnoreUnresolvedVariables>true</IgnoreUnresolvedVariables>
+  <AssignTo createNew="false" transport="http" type="response"/>
+</AssignMessage>

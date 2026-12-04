@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<ExtractVariables async="false" continueOnError="false" enabled="true" name="EV-ParseAuthzCheck">
+  <DisplayName>EV-ParseAuthzCheck</DisplayName>
+  <Properties/>
+  <IgnoreUnresolvedVariables>true</IgnoreUnresolvedVariables>
+  <JSONPayload>
+    <Variable name="user_token">
+      <JSONPath>$.userToken</JSONPath>
+    </Variable>
+    <Variable name="expected_audience">
+      <JSONPath>$.expectedAudience</JSONPath>
+    </Variable>
+    <Variable name="tenant_id">
+      <JSONPath>$.tenantId</JSONPath>
+    </Variable>
+  </JSONPayload>
+  <Source clearPayload="false">request</Source>
+  <VariablePrefix>flow.authz_check</VariablePrefix>
+</ExtractVariables>

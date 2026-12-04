@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<LookupCache async="false" continueOnError="false" enabled="true" name="Lookup-RevocationCache">
+  <DisplayName>Lookup-RevocationCache</DisplayName>
+  <Properties/>
+  <CacheKey>
+    <Prefix>revoked</Prefix>
+    <KeyFragment ref="jwt.VerifyJWT-Agent.decoded.claim.agent_id"/>
+  </CacheKey>
+  <Scope>Global</Scope>
+  <AssignTo>flow.is_revoked</AssignTo>
+</LookupCache>

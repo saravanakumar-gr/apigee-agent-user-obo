@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<GenerateJWT async="false" continueOnError="false" enabled="true" name="GenerateJWT-OBO">
+  <DisplayName>GenerateJWT-OBO</DisplayName>
+  <Algorithm>RS256</Algorithm>
+  <IgnoreUnresolvedVariables>false</IgnoreUnresolvedVariables>
+  <PrivateKey>
+    <Value ref="private.obo_signing_key"/>
+  </PrivateKey>
+  <Subject ref="jwt.VerifyJWT-User.decoded.claim.sub"/>
+  <Issuer>__OBO_ISSUER__</Issuer>
+  <Audience>api://enterprise-mcp-crm</Audience>
+  <ExpiresIn>300s</ExpiresIn>
+  <AdditionalClaims>
+    <Claim name="oid" ref="jwt.VerifyJWT-User.decoded.claim.oid" type="string"/>
+    <Claim name="scope" ref="flow.effective_permissions" type="string"/>
+    <Claim name="client_id" ref="jwt.VerifyJWT-Agent.decoded.claim.agent_id" type="string"/>
+    <Claim name="act" ref="flow.jwt.actor_claim" type="map"/>
+  </AdditionalClaims>
+  <OutputVariable>flow.downstream_obo_token</OutputVariable>
+</GenerateJWT>

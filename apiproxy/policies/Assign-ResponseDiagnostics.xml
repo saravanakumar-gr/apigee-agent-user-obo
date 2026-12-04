@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<AssignMessage async="false" continueOnError="true" enabled="true" name="Assign-ResponseDiagnostics">
+  <DisplayName>Assign-ResponseDiagnostics</DisplayName>
+  <Properties/>
+  <Set>
+    <Headers>
+      <Header name="X-Effective-Permission">{flow.effective_permissions}</Header>
+      <Header name="X-Authz-Decision">{flow.authz.decision}</Header>
+      <Header name="X-Gating-Identity">{flow.authz.gating_identity}</Header>
+      <Header name="X-OBO-Cache-Hit">{lookupcache.Lookup-OBOCredentialCache.cachehit}</Header>
+      <Header name="X-OBO-Token">{flow.downstream_obo_token}</Header>
+    </Headers>
+  </Set>
+  <IgnoreUnresolvedVariables>true</IgnoreUnresolvedVariables>
+  <AssignTo createNew="false" transport="http" type="response"/>
+</AssignMessage>
